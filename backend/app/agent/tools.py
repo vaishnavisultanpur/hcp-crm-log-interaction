@@ -101,7 +101,7 @@ def log_interaction(
 # ---------------------------------------------------------------------------
 @tool
 def edit_interaction(
-    interaction_id: int,
+    interaction_id: int | str,
     field: str,
     new_value: str,
 ) -> str:
@@ -117,6 +117,8 @@ def edit_interaction(
             sentiment, interaction_type, follow_up_notes, follow_up_date.
         new_value: The new value for that field (plain text; dates as YYYY-MM-DD).
     """
+    interaction_id = int(interaction_id)
+    
     allowed_fields = {
         "topics_discussed",
         "notes",
@@ -159,7 +161,7 @@ def edit_interaction(
 # Tool 3: Get HCP History
 # ---------------------------------------------------------------------------
 @tool
-def get_hcp_history(hcp_name: str, limit: int = 5) -> str:
+def get_hcp_history(hcp_name: str, limit: int | str = 5) -> str:
     """Retrieve the most recent logged interactions for a given HCP.
 
     Use this to give the rep (or yourself, before logging a new interaction)
@@ -170,6 +172,7 @@ def get_hcp_history(hcp_name: str, limit: int = 5) -> str:
         hcp_name: Name of the HCP to look up.
         limit: Max number of past interactions to return (default 5).
     """
+    limit = int(limit)
     db = _db()
     try:
         hcp = db.query(HCP).filter(HCP.name.ilike(f"%{hcp_name}%")).first()
@@ -204,7 +207,7 @@ def get_hcp_history(hcp_name: str, limit: int = 5) -> str:
 # Tool 4: Schedule Follow-up
 # ---------------------------------------------------------------------------
 @tool
-def schedule_followup(interaction_id: int, follow_up_date: str, follow_up_notes: str = "") -> str:
+def schedule_followup(interaction_id: int | str, follow_up_date: str, follow_up_notes: str = "") -> str:
     """Attach or update a follow-up reminder on a logged interaction.
 
     Use this when the rep says something like "remind me to follow up with
@@ -215,6 +218,7 @@ def schedule_followup(interaction_id: int, follow_up_date: str, follow_up_notes:
         follow_up_date: The follow-up date, format YYYY-MM-DD.
         follow_up_notes: What the follow-up should cover.
     """
+    interaction_id = int(interaction_id)
     db = _db()
     try:
         interaction = db.query(Interaction).filter(Interaction.id == interaction_id).first()
